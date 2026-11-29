@@ -184,6 +184,7 @@ export function createShopArt(scene: Scene, root: TransformNode) {
   // Clear rear loading approach, outside the van collision envelope.
   for (const x of [4.35, 7.25]) box("loading-lane", [x, 0.006, 4.45], [0.055, 0.008, 7.4], yellow);
   label("loading-bay-sign", "VAN 3  /  LOADING BAY", [5.8, 2.7, 8.84], 3.2, 0.32);
+  label('josh-station','JOSH  /  SHOP TECH',[3.8,2.25,-6.84],2.3,.3,root,Math.PI);
   const focusedMaterial = yellow.clone("bench-focus-yellow"); focusStrip.material = focusedMaterial;
   batches.set(yellow, batches.get(yellow)!.filter(mesh => mesh !== focusStrip));
   // Bake original geometry by material, keeping draw calls bounded. This is

@@ -46,6 +46,27 @@ decoded RGBA8+mipmap budget: `scripts/prepare-supervisor.mjs` and
 one independent 80-joint skeleton across scenes; it does not clone player maps
 or load a new person for every portal.
 
+## josh.glb — Ethan / Josh shop coworker derivative
+
+Source: [Avatar Studio Ethan](https://github.com/memoriesrohit/avatar-studio/blob/2fd9ec82fbe1613d40ae38aadcca3f410725f740/models/ethan_casual.glb),
+the same pinned revision and explicit Microsoft Rocketbox MIT model/native
+animation grant above. Existing full Rocketbox and Avatar Studio notices ship
+with this derivative. Josh uses this separate white male head, hair and shirt,
+trousers and shoes; he is not a recolor of Andre or Marcus.
+
+Modifications: retain Body/Hair/Top_shirt/Trousers/Shoes/Skin_shirt and native
+Idle only; extend the source hair at the nape and sides; add original black glasses frames
+parented to the animated head joint. The runtime scales him to 1.91m, taller
+than the 1.78m technician. Shared NPC conversion removes unused outfits/morphs,
+generates tangents and compresses embedded maps to 512px WebP. Seven meshes,
+one 80-joint skeleton, one Idle clip; 806,000 bytes and 12 MiB estimated decoded
+RGBA8+mip textures. No new decoder or runtime asset service.
+
+Reproduction: `scripts/prepare-josh.mjs` and shared `scripts/prepare-npc.mjs`.
+Source/output SHA-256, mesh/rig and glTF validation results:
+`docs/qa/josh/josh-build.json`. Josh is retained across portals, hidden and
+paused outside the shop; a field-only boot defers his asset until shop return.
+
 ## shop-lighting.env — Studio Small 09
 
 Source: [Studio Small 09](https://polyhaven.com/a/studio_small_09),

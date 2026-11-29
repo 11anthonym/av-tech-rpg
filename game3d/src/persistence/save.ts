@@ -8,6 +8,7 @@ import { getArea } from '../world/areas.ts';
 import { validTravelProgress } from '../domain/travel.ts';
 import {validWorkday,supervisorPresent} from '../domain/workday.ts';
 import {validService,migrateService} from '../domain/service.ts';
+import {validJosh} from '../domain/coworker.ts';
 
 export const SAVE_KEY = "av-tech-rpg-3d-dev-v6";
 export const M5A_SAVE_KEY = "av-tech-rpg-3d-dev-v5";
@@ -63,6 +64,8 @@ export function parseSave(raw: string): SaveData {
     if(!validService(session)||!validTravelProgress(session)||!validWorkday(session))throw new Error('Invalid workday progress');
     session=structuredClone(session);
   }
+  // Additive v6 field: old careers start unintroduced; existing progress is intact.
+  if(data.session.josh!==undefined){session.josh=structuredClone(data.session.josh);if(!validJosh(session))throw new Error('Invalid coworker progress');}
   const area=getArea(session.areaId);
   const collisionArea=supervisorPresent(session)?area:{...area,props:area.props.filter(prop=>prop.id!=='supervisor')};
   return { version: 6,

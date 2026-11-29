@@ -1,0 +1,254 @@
+{
+  "identity": "coworker-josh-ethan",
+  "source": {
+    "url": "https://raw.githubusercontent.com/memoriesrohit/avatar-studio/2fd9ec82fbe1613d40ae38aadcca3f410725f740/models/ethan_casual.glb",
+    "revision": "2fd9ec82fbe1613d40ae38aadcca3f410725f740",
+    "sha256": "88b282a080bc1d35d17f9b428afdd14404abda84e0f651424db4fa7e1dbb6ce5",
+    "bytes": 13101540
+  },
+  "runtime": {
+    "file": "josh.glb",
+    "sha256": "3d54361aa36f28329df38c7ea4d478dc23a2c93f9acdaf1b886869c6aa605bdd",
+    "bytes": 806000,
+    "outfit": [
+      "Body",
+      "Hair",
+      "Top_shirt",
+      "Trousers",
+      "Shoes",
+      "Skin_shirt"
+    ],
+    "meshes": 7,
+    "joints": 80,
+    "animations": [
+      "Idle"
+    ],
+    "bodyPositionSha256": "22de410531869cb951f0bd93bfdce716a6c6075ff4643214a4dc74bf4056c606",
+    "repairedTangents": 0,
+    "textures": [
+      {
+        "name": "m002_head_normal",
+        "width": 512,
+        "height": 512,
+        "bytes": 15444
+      },
+      {
+        "name": "m002_head_color",
+        "width": 512,
+        "height": 512,
+        "bytes": 27562
+      },
+      {
+        "name": "m002_head_rough",
+        "width": 512,
+        "height": 512,
+        "bytes": 6562
+      },
+      {
+        "name": "m002_opacity_color",
+        "width": 512,
+        "height": 512,
+        "bytes": 99216
+      },
+      {
+        "name": "m025_body_normal",
+        "width": 512,
+        "height": 512,
+        "bytes": 29390
+      },
+      {
+        "name": "m025_body_color",
+        "width": 512,
+        "height": 512,
+        "bytes": 20514
+      },
+      {
+        "name": "m025_body_rough",
+        "width": 512,
+        "height": 512,
+        "bytes": 3534
+      },
+      {
+        "name": "shirt_neutral",
+        "width": 512,
+        "height": 512,
+        "bytes": 16262
+      },
+      {
+        "name": "trousers_neutral",
+        "width": 512,
+        "height": 512,
+        "bytes": 22350
+      }
+    ],
+    "estimatedDecodedRgba8MipBytes": 12582912
+  },
+  "validation": {
+    "uri": "josh.glb",
+    "mimeType": "model/gltf-binary",
+    "validatorVersion": "2.0.0-dev.3.10",
+    "validatedAt": "2026-11-29T06:09:06.624Z",
+    "issues": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 1,
+      "numHints": 0,
+      "messages": [
+        {
+          "code": "UNUSED_MESH_TANGENT",
+          "message": "Tangents are not used because the material has no normal texture.",
+          "severity": 2,
+          "pointer": "/meshes/1/primitives/0/attributes/TANGENT"
+        }
+      ],
+      "truncated": false
+    },
+    "info": {
+      "version": "2.0",
+      "generator": "glTF-Transform v4.5.1",
+      "extensionsUsed": [
+        "EXT_texture_webp"
+      ],
+      "extensionsRequired": [
+        "EXT_texture_webp"
+      ],
+      "resources": [
+        {
+          "pointer": "/buffers/0",
+          "mimeType": "application/gltf-buffer",
+          "storage": "glb",
+          "byteLength": 728432
+        },
+        {
+          "pointer": "/images/0",
+          "mimeType": "image/webp",
+          "storage": "buffer-view",
+          "image": {
+            "width": 512,
+            "height": 512,
+            "format": "rgb",
+            "primaries": "srgb",
+            "transfer": "srgb",
+            "bits": 8
+          }
+        },
+        {
+          "pointer": "/images/1",
+          "mimeType": "image/webp",
+          "storage": "buffer-view",
+          "image": {
+            "width": 512,
+            "height": 512,
+            "format": "rgb",
+            "primaries": "srgb",
+            "transfer": "srgb",
+            "bits": 8
+          }
+        },
+        {
+          "pointer": "/images/2",
+          "mimeType": "image/webp",
+          "storage": "buffer-view",
+          "image": {
+            "width": 512,
+            "height": 512,
+            "format": "rgb",
+            "primaries": "srgb",
+            "transfer": "srgb",
+            "bits": 8
+          }
+        },
+        {
+          "pointer": "/images/3",
+          "mimeType": "image/webp",
+          "storage": "buffer-view",
+          "image": {
+            "width": 512,
+            "height": 512,
+            "format": "rgba",
+            "primaries": "srgb",
+            "transfer": "srgb",
+            "bits": 8
+          }
+        },
+        {
+          "pointer": "/images/4",
+          "mimeType": "image/webp",
+          "storage": "buffer-view",
+          "image": {
+            "width": 512,
+            "height": 512,
+            "format": "rgb",
+            "primaries": "srgb",
+            "transfer": "srgb",
+            "bits": 8
+          }
+        },
+        {
+          "pointer": "/images/5",
+          "mimeType": "image/webp",
+          "storage": "buffer-view",
+          "image": {
+            "width": 512,
+            "height": 512,
+            "format": "rgb",
+            "primaries": "srgb",
+            "transfer": "srgb",
+            "bits": 8
+          }
+        },
+        {
+          "pointer": "/images/6",
+          "mimeType": "image/webp",
+          "storage": "buffer-view",
+          "image": {
+            "width": 512,
+            "height": 512,
+            "format": "rgb",
+            "primaries": "srgb",
+            "transfer": "srgb",
+            "bits": 8
+          }
+        },
+        {
+          "pointer": "/images/7",
+          "mimeType": "image/webp",
+          "storage": "buffer-view",
+          "image": {
+            "width": 512,
+            "height": 512,
+            "format": "rgb",
+            "primaries": "srgb",
+            "transfer": "srgb",
+            "bits": 8
+          }
+        },
+        {
+          "pointer": "/images/8",
+          "mimeType": "image/webp",
+          "storage": "buffer-view",
+          "image": {
+            "width": 512,
+            "height": 512,
+            "format": "rgb",
+            "primaries": "srgb",
+            "transfer": "srgb",
+            "bits": 8
+          }
+        }
+      ],
+      "animationCount": 1,
+      "materialCount": 7,
+      "hasMorphTargets": false,
+      "hasSkins": true,
+      "hasTextures": true,
+      "hasDefaultScene": true,
+      "drawCallCount": 7,
+      "totalVertexCount": 5233,
+      "totalTriangleCount": 8239,
+      "maxUVs": 1,
+      "maxInfluences": 4,
+      "maxAttributes": 7
+    }
+  }
+}
