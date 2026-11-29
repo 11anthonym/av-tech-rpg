@@ -19,6 +19,9 @@ import { FrameClock, MAX_FRAME_SECONDS } from "./player/frame-clock.ts";
 import {carrying,supervisorPresent} from './domain/workday.ts';
 import {createServiceView} from './render/service-view.ts';
 import {createWorkdayView} from './render/workday-view.ts';
+import {createNpcVisual} from './player/npc.ts';
+import type {NpcVisual} from './player/npc.ts';
+import {characterCast,joshPosition} from './content/cast.ts';
 
 declare const __BUILD_VERSION__: string;
 export interface Diagnostics {
@@ -27,6 +30,7 @@ export interface Diagnostics {
   completedActions: string[]; paused: boolean; transitioning:boolean; frames: number; loopTicks: number; activeMeshes: number; webgl: number; errors: string[];
   session: Session;
   supervisor: { meshes: number; joints: number; position: number[];visible:boolean;identity:string;asset:string;idleFrame:number;height:number } | null;
+  josh:ReturnType<NpcVisual['snapshot']>|null;
   installation:ReturnType<ReturnType<typeof createWorkdayView>['snapshot']>|null;
   serviceInstallation:ReturnType<ReturnType<typeof createServiceView>['snapshot']>|null;
   cargo: ReturnType<ReturnType<typeof createShopProgress>["snapshot"]>;
@@ -59,6 +63,7 @@ export async function startGame(root: HTMLElement) {
   let area: Awaited<ReturnType<typeof createAreaView>> | undefined;
   let progress: ReturnType<typeof createShopProgress> | undefined;
   let supervisor: Awaited<ReturnType<Awaited<ReturnType<typeof createTechnicianVisual>>["createSupervisor"]>> | undefined;
+  let josh:NpcVisual|undefined;
   let technician: Awaited<ReturnType<typeof createTechnicianVisual>> | undefined;
   let workdayView:ReturnType<typeof createWorkdayView>|undefined;
   let serviceView:ReturnType<typeof createServiceView>|undefined;
@@ -114,6 +119,7 @@ export async function startGame(root: HTMLElement) {
     if(!renderer||!controller)return;
     input?.setEnabled(false);area?.dispose();currentArea=getArea(id);
     area=await createAreaView(renderer.scene,currentArea);
+    await updateJosh();
     controller.relocate(currentArea.spawn);supervisor?.place(npcPlacement[id]);
     camera?.dispose();camera=new FollowCamera(renderer.scene,{yaw:0,pitch:.35,distance:5.5},currentArea.props.filter(prop=>prop.solid));
     camera.sensitivity=settings.sensitivity;camera.update(controller.position);controller.updateCamera(camera.actualDistance);
@@ -136,11 +142,16 @@ export async function startGame(root: HTMLElement) {
     const visible=supervisorPresent(session);supervisor?.setVisible(visible);area?.setPropEnabled('supervisor',visible);
     camera?.setObstacles(currentArea.props.filter(prop=>prop.solid&&(prop.id!=='supervisor'||visible)));
   }
+  async function updateJosh(){
+    if(!renderer)return;
+    if(session.areaId==='shop'&&!josh){josh=await createNpcVisual(renderer.scene,characterCast.josh);josh.place(joshPosition,0);}
+    josh?.setVisible(session.areaId==='shop');
+  }
   const snapshot = (): Diagnostics => ({ build: __BUILD_VERSION__, areaId: session.areaId,
     position: controller?.position.asArray() ?? [], camera: { ...(camera?.state ?? loaded.data.camera) },
     cameraPosition: camera?.camera.position.asArray() ?? [], actualCameraDistance: camera?.actualDistance ?? 0,
     actionId: active?.actionId ?? null, completedActions: [...session.completedActions], paused,transitioning:applying,
-    session: structuredClone(session), supervisor: supervisor?.snapshot() ?? null, cargo: progress?.snapshot() ?? [],installation:workdayView?.snapshot()??null,serviceInstallation:serviceView?.snapshot()??null,
+    session: structuredClone(session), supervisor: supervisor?.snapshot() ?? null,josh:josh?.snapshot()??null, cargo: progress?.snapshot() ?? [],installation:workdayView?.snapshot()??null,serviceInstallation:serviceView?.snapshot()??null,
     character: controller?.character ?? null,
     performance: renderer ? { readyMs, sampledFrames: frameTimes.length, frameMs: percentiles(frameTimes), ...renderer.metrics() } : null,
     frames, loopTicks, activeMeshes: renderer?.scene.getActiveMeshes().length ?? 0,
@@ -152,7 +163,7 @@ export async function startGame(root: HTMLElement) {
   window.addEventListener("pagehide", save, { signal: abort.signal });
   window.addEventListener("blur", save, { signal: abort.signal });
   const dispose = () => {
-    save(); abort.abort(); input?.dispose(); camera?.dispose(); progress?.dispose();workdayView?.dispose();serviceView?.dispose();supervisor?.dispose(); controller?.dispose();
+    save(); abort.abort(); input?.dispose(); camera?.dispose(); progress?.dispose();workdayView?.dispose();serviceView?.dispose();supervisor?.dispose();josh?.dispose(); controller?.dispose();
     area?.dispose(); renderer?.dispose(); hud.dispose(); delete window.__AV3D__;
   };
   try {
@@ -166,6 +177,7 @@ export async function startGame(root: HTMLElement) {
     technician.setCarrying(carrying(session));
     supervisor = await technician.createSupervisor();
     supervisor.place(npcPlacement[session.areaId]);
+    await updateJosh();
     progress = createShopProgress(renderer.scene, technician.root);
     workdayView=createWorkdayView(renderer.scene,technician.root);workdayView.update(session);
     serviceView=createServiceView(renderer.scene,technician.root);serviceView.update(session);

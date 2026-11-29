@@ -86,6 +86,7 @@ for(const route of ['careful','hardware','documented'] as const)test(`service re
     await interact(page,'shop.choose-route');await expect(page.locator('#app')).toHaveAttribute('data-area','serviceOffice');await close(page);
   }
   expect((await snapshot(page)).areaId).toBe('serviceOffice');
+  expect((await snapshot(page)).josh?.visible??false).toBe(false);
   await display(page);await expect(page.locator('#result-title')).toHaveText('Repair approaches');
   if(route==='hardware')await expect(page.locator('button[data-action="service.method.stage-clean-swap"]')).toBeVisible();
   const method=route==='hardware'?'ticket-swap':'negotiate-verification-window';await page.locator(`button[data-action="service.method.${method}"]`).click();await close(page);
@@ -120,6 +121,15 @@ for(const route of ['careful','hardware','documented'] as const)test(`service re
   await go(page,'s',2,-4.7,false);await approach(page,'d','serviceOfficeToShop');await interact(page,'serviceOfficeToShop');await close(page);
   await go(page,'w',2,-1,true);await interact(page,'shop.inspect-workbench');await expect(page.locator('#result-copy')).toContainText(route==='documented'?'callback cleanup':'no named callback debt');
   await page.screenshot({path:info.outputPath('service-shop-follow-up.png')});await close(page);
+  expect((await snapshot(page)).josh?.visible).toBe(true);
+  await go(page,'s',2,-3.8,false);await approach(page,'d','shop.talk-josh');await interact(page,'shop.talk-josh');
+  await expect(page.locator('#result-copy')).toContainText(route==='documented'?'callback cleanup':'verified handoff');
+  await page.screenshot({path:info.outputPath('service-josh-debrief.png')});await close(page);
+  await page.reload();await restored(page);
+  expect((await snapshot(page)).session.josh).toEqual({introduced:true,debriefed:true});
+  expect((await snapshot(page)).session.career).toEqual(paid.career);
+  await interact(page,'shop.talk-josh');await close(page);
+  expect((await snapshot(page)).session.career).toEqual(paid.career);
   await page.context().storageState({path:info.outputPath(`service-${route}-saved.json`)});
   await info.attach('service-outcome',{body:JSON.stringify(await snapshot(page),null,2),contentType:'application/json'});
   expect(errors).toEqual([]);expect((await snapshot(page)).errors).toEqual([]);

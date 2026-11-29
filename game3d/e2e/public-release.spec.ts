@@ -15,7 +15,8 @@ test('public 3D: deployed build, real assets, graphics, animation, Shift, camera
   page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(`${r.status()} ${r.url()}`);if(/\.(glb|env)$/.test(r.url()))assets.push(r.url());});
   await page.goto(`./?debug=1&release=${process.env.EXPECTED_BUILD??'current'}`);await ready(page);
   const initial=await snapshot(page);if(process.env.EXPECTED_BUILD)expect(initial.build).toContain(process.env.EXPECTED_BUILD.slice(0,7));
-  for(const name of ['technician.glb','supervisor.glb','shop-lighting.env'])expect(assets.some(a=>a.endsWith('/'+name))).toBe(true);
+  for(const name of ['technician.glb','supervisor.glb','josh.glb','shop-lighting.env'])expect(assets.some(a=>a.endsWith('/'+name))).toBe(true);
+  expect(initial.josh).toMatchObject({identity:'coworker-josh-ethan',visible:true,height:1.91});
   await page.locator('#debug-panel').evaluate(e=>e.setAttribute('hidden',''));
   await page.getByRole('button',{name:'Pause / settings'}).click();const graphics=[];
   for(const [value,width] of [['balanced',1088],['high',1280],['low',832]] as const){

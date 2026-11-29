@@ -24,7 +24,7 @@ export const serviceActions=['service.prepare','service.prep-review','service.pr
 export type ServiceActionId=typeof serviceActions[number]|'service.methods'|'service.take-item'|'service.put-item'|'service.install'|'service.verify'|'service.closeout'|
   `service.method.${string}`|`service.response.${string}.${string}`|`service.recover.${number}.${string}`|`service.test.${'full'|'quick'|'skip'}`;
 export const isServiceAction=(id:ActionId):id is ServiceActionId=>(serviceActions as readonly string[]).includes(id)||id.startsWith('service.');
-export type ActionId = ShopActionId | TravelActionId | WorkdayActionId | ServiceActionId;
+export type ActionId = ShopActionId | TravelActionId | WorkdayActionId | ServiceActionId | 'shop.talk-josh';
 export const isWorkdayAction=(id:ActionId):id is WorkdayActionId=>(workdayActions as readonly string[]).includes(id);
 export type ToolId='screwdriver'|'toolBag'|'drill'|'handTruck';
 export const isTravelAction = (id:ActionId):id is TravelActionId => (travelActions as readonly string[]).includes(id);

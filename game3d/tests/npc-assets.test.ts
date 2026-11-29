@@ -29,3 +29,25 @@ test('supervisor is a separate licensed head/outfit, with an asset-specific rig 
   const notices=await fs.readFile(new URL('../public/assets/ASSET_LICENSES.md',import.meta.url),'utf8');
   assert.match(notices,/marcus_formal\.glb/);assert.match(notices,/Microsoft Rocketbox/);
 });
+
+test('Josh has a third head, longer hair and head-bound glasses with a bounded rig and texture cost',async()=>{
+  const report=JSON.parse(await fs.readFile(new URL('../../docs/qa/josh/josh-build.json',import.meta.url),'utf8'));
+  const bytes=await fs.readFile(new URL('../public/assets/josh.glb',import.meta.url));
+  assert.equal(hash(bytes),report.runtime.sha256);assert(bytes.length<1000000);
+  assert.equal(report.validation.issues.numErrors,0);assert(report.runtime.estimatedDecodedRgba8MipBytes<=16*1024*1024);
+  assert(report.runtime.textures.every((t:{width:number;height:number})=>t.width<=512&&t.height<=512));
+  const io=new NodeIO().registerExtensions(ALL_EXTENSIONS),doc=await io.readBinary(bytes),root=doc.getRoot();
+  assert.equal(root.listMeshes().length,characterCast.josh.meshes);assert.equal(root.listSkins().length,1);
+  assert.equal(root.listSkins()[0]!.listJoints().length,80);assert.deepEqual(root.listAnimations().map(a=>a.getName()),['Idle']);
+  const glasses=root.listNodes().find(n=>n.getName()==='Josh_glasses')!;
+  assert.equal(glasses.getParentNode()?.getName(),'mixamorig:Head');assert(glasses.getMesh()!.listPrimitives()[0]!.getAttribute('POSITION')!.getCount()>0);
+  const hair=root.listNodes().find(n=>n.getName()==='Hair')!.getMesh()!.listPrimitives()[0]!.getAttribute('POSITION')!.getArray()!;
+  assert(Math.min(...Array.from(hair).filter((_,i)=>i%3===1))<1.57,'The haircut must extend below the original nape');
+  for(const file of ['technician.glb','supervisor.glb']){
+    const other=await io.read(fileURLToPath(new URL(`../public/assets/${file}`,import.meta.url)));
+    const body=(r:typeof root)=>r.listNodes().find(n=>n.getName()==='Body')!.getMesh()!.listPrimitives()[0]!.getAttribute('POSITION')!.getArray()!;
+    assert.notDeepEqual(body(root),body(other.getRoot()),'Josh must have a separate source head, not just another shirt color');
+  }
+  assert.equal(characterCast.josh.height,1.91);assert(characterCast.josh.height>characterCast.technician.height);
+  assert.match(await fs.readFile(new URL('../public/assets/ASSET_LICENSES.md',import.meta.url),'utf8'),/ethan_casual\.glb/);
+});

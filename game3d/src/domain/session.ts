@@ -10,6 +10,8 @@ import type { TravelProgress } from '../content/travel.ts';
 import { describeTravel, resolveTravel, travelObjective } from './travel.ts';
 import {describeService,resolveService,serviceObjective} from './service.ts';
 import type {ServiceProgress} from './service.ts';
+import {newJosh,talkToJosh} from './coworker.ts';
+import type {JoshProgress} from './coworker.ts';
 
 export interface Session {
   areaId: AreaId;
@@ -27,12 +29,13 @@ export interface Session {
   delivered: CargoId[];
   travel: TravelProgress;
   service:ServiceProgress|null;
+  josh:JoshProgress;
 }
 
 export function newSession(): Session {
   return { areaId: contentIds.area, technicianId: contentIds.technician, completedActions: [],
     flags: { shopBrief: false,garageBrief:false,centerCityEquipmentDelivered:false,securityChecked:false,roomBrief:false },
-    carry: [], loaded: [], delivered:[], tools: [contentIds.tool], energy: 100,burnout:0,travel:newTravel(),workday:newWorkday(),career:newCareer(),service:null };
+    carry: [], loaded: [], delivered:[], tools: [contentIds.tool], energy: 100,burnout:0,travel:newTravel(),workday:newWorkday(),career:newCareer(),service:null,josh:newJosh() };
 }
 
 export interface ActionResult {
@@ -52,6 +55,7 @@ export function objective(state: Session) {
   return `Pick up staged equipment, then load Van #3 (${state.loaded.length}/3).`;
 }
 export function describeAction(state: Session, actionId: ActionId) {
+  if(actionId==='shop.talk-josh')return {label:state.service?.closeout&&!state.josh.debriefed?'Debrief with Josh':'Talk to Josh',available:state.areaId==='shop'};
   const service=describeService(state,actionId);if(service)return service;
   if(isServiceAction(actionId))return {label:'This service task is not ready',available:false};
   const work=describeWorkday(state,actionId);if(work)return work;
@@ -70,6 +74,7 @@ export function describeAction(state: Session, actionId: ActionId) {
 }
 
 export function resolveAction(state: Session, actionId: ActionId): ActionResult {
+  if(actionId==='shop.talk-josh')return talkToJosh(state);
   const service=resolveService(state,actionId);if(service)return service;
   if(isServiceAction(actionId))return {state,event:{actionId,outcome:'blocked',message:'This service task is not ready.'}};
   const work=resolveWorkday(state,actionId);if(work)return work;

@@ -20,6 +20,7 @@ test('complete workday: ordinary input through both carts, closeout, rewards, re
   const {career,errors}=await arriveAtClient(page,info);
   await completeWorkday(page,info,info.project.name==='firefox'?'rush':'tidy',career,errors,
     info.project.name==='chromium'?async()=>{
+      await page.context().storageState({path:path.resolve('test-results/morning-ready.json')});
       await diagnoseService(page,info);
       // An ordinary-input earned checkpoint, shared by alternative service replays.
       await page.context().storageState({path:path.resolve('test-results/service-ready.json')});

@@ -397,3 +397,9 @@ visually distinct, rigged coworker with direct contextual conversation and
 persistent help/trust consequences. The current “Ask Josh” preparation option
 is not a physical NPC. Bring this introduction forward from M7; M7 retains the
 larger coworker/relationship arc. Current development and acceptance focus on 3D.
+
+**M6-B implementation:** Josh now has a distinct rigged shop appearance,
+direct contextual conversations, the canonical service preparation choice,
+and saved introduction/debrief rapport tied to the actual handoff cause.
+See [Josh acceptance](qa/JOSH_SHOP.md) for scope, resource counts and limits.
+The larger coworker arc remains M7; physical-GPU and player qualification stay open.
