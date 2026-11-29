@@ -1,6 +1,6 @@
 import {expect} from '@playwright/test';
 import type {Page,TestInfo} from '@playwright/test';
-import {go,interact,snapshot,approach} from './shop-prep.ts';
+import {go,interact,snapshot,approach,alignX} from './shop-prep.ts';
 import {restored} from './site-arrival.ts';
 const close=(page:Page)=>page.locator('#close-result').click();
 
@@ -12,7 +12,7 @@ export async function diagnoseService(page:Page,info:Pick<TestInfo,'outputPath'|
   await interact(page,'shop.inspect-workbench');await page.locator('button[data-action="service.prep-review"]').click();await close(page);
   await page.reload();await restored(page);expect((await snapshot(page)).session.service?.preparation).toBe('review');
   async function van(){
-    await go(page,'s',2,-3.6,false);await go(page,'d',0,2.5,true);await go(page,'w',2,7.7,true);
+    await go(page,'s',2,-3.6,false);await go(page,'d',0,2.5,true);await alignX(page,2.2,2.8);await go(page,'w',2,7.7,true);
     await go(page,'d',0,7.5,true);await go(page,'s',2,4.3,false);await interact(page,'shop.choose-route');
     await expect(page.locator('#app')).toHaveAttribute('data-area','serviceOffice');await close(page);
   }

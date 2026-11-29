@@ -6,6 +6,8 @@ import {characterCast} from '../../src/content/cast.ts';
 export const snapshot = (page: Page): Promise<Diagnostics> => page.evaluate(() => window.__AV3D__!.snapshot());
 export async function ready(page: Page) { await expect(page.locator("#app")).toHaveAttribute("data-ready","true",{timeout:30000}); }
 export async function go(page: Page, key: string, axis: number, target: number, greater: boolean) {
+  const current=(await snapshot(page)).position[axis]!;
+  if(greater?current>target:current<target)return;
   await page.keyboard.down(key);
   try { await page.waitForFunction(({axis,target,greater}) => {
     const value=window.__AV3D__!.snapshot().position[axis]!; return greater ? value>target : value<target;
@@ -22,7 +24,7 @@ export async function approach(page:Page,key:string,actionId:string){
   try{await page.waitForFunction(id=>window.__AV3D__!.snapshot().actionId===id,actionId,{timeout:15000});}
   finally{await page.keyboard.up(key);}
 }
-async function alignX(page:Page,min:number,max:number){
+export async function alignX(page:Page,min:number,max:number){
   // Observe the landing after each bounded, ordinary key press. This avoids
   // relying on prompt polling's round-trip time to release a long-held key.
   for(let attempt=0;attempt<24;attempt++){
