@@ -26,6 +26,10 @@ export function talkToJosh(state:Session):ActionResult {
       {actionId:'service.prep-none',label:'Go with the ticket as written',detail:'No preparation bonus. You can still gather evidence onsite.'});
   }else if(s.service){
     message=s.service.preparation==='josh'?'“You’ve got my signal-path notes. Check every link and tell me what the final room test actually does.” Josh’s advice is saved: +1 signal check, 1 less energy for that check.':`“You picked ${s.service.preparation==='review'?'the work-order review':'the ticket without extra prep'}. Stick with the evidence once you’re onsite.” Preparation is already committed; talking again does not change it or add another bonus.`;
+  }else if(s.workday.morningBriefed&&s.career.nextAssignment==='callbackCleanupDispatch'){
+    message=`“Supervisor has you on callback cleanup. These are the notes the next tech needs: ${s.career.risks.map(r=>r.cause).join(' ')}” Josh recognizes the saved first-day consequence. Conshohocken preparation belongs to a service assignment; it cannot replace the callback assignment.`;
+  }else if(s.workday.handedOff&&!s.workday.shiftClosed){
+    message=`“Back from Center City? Put the actual handoff in the shift report, especially anything temporary.” ${s.career.risks.map(r=>r.cause).join(' ')||'The first-day handoff has no named callback debt.'} Review the shift at the workbench to close the day.`;
   }else if(s.workday.shiftClosed){
     message='“Back in one piece. Check in with the supervisor for tomorrow’s assignment; then come find me if you want the room’s history.” Josh remembers your introduction.';
   }else{

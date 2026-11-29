@@ -56,6 +56,12 @@ test('older v6 careers gain a safe coworker default and malformed coworker state
   for(const bad of [{introduced:'yes',debriefed:false},{introduced:false,debriefed:true},{introduced:true,debriefed:true}])
     assert.throws(()=>parseSave(JSON.stringify({...freshSave(),session:{...newSession(),josh:bad}})),/coworker/);
 });
+test('the callback-assigned morning references its real cause and cannot offer unrelated service preparation',()=>{
+  const s=morning('rush'),r=resolveAction(s,'shop.talk-josh');
+  assert.equal(r.state.career.nextAssignment,'callbackCleanupDispatch');
+  assert(r.event.message.includes(s.career.risks[0]!.cause));assert.equal(r.event.choices?.length,0);
+  assert.deepEqual(r.state.career,s.career);assert.equal(saved(r.state).josh.introduced,true);
+});
 test('a controlled service outcome earns a distinct remembered follow-up, with rewards unchanged',()=>{
   let s=morning();
   for(const id of ['shop.talk-josh','service.prep-josh','service.depart','service-client','service-display','service-room-pressure','service-pickup','client-symptom-timeline','service.method.negotiate-verification-window'] as const)s=act(s,id);
