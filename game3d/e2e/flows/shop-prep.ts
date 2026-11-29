@@ -22,6 +22,16 @@ export async function approach(page:Page,key:string,actionId:string){
   try{await page.waitForFunction(id=>window.__AV3D__!.snapshot().actionId===id,actionId,{timeout:15000});}
   finally{await page.keyboard.up(key);}
 }
+async function alignX(page:Page,min:number,max:number){
+  // Observe the landing after each bounded, ordinary key press. This avoids
+  // relying on prompt polling's round-trip time to release a long-held key.
+  for(let attempt=0;attempt<24;attempt++){
+    const x=(await snapshot(page)).position[0]!;if(x>=min&&x<=max)break;
+    await page.keyboard.press(x<min?'d':'a',{delay:120});
+  }
+  const x=(await snapshot(page)).position[0]!;
+  expect(x).toBeGreaterThanOrEqual(min);expect(x).toBeLessThanOrEqual(max);
+}
 export async function prepareVan(page:Page,info:Pick<TestInfo,"outputPath"|"attach">,options:{wideApproach?:boolean}={}) {
   const errors:string[]=[]; page.on("pageerror",e=>errors.push(e.message));
   page.on("console",m=>{if(m.type()==="error") errors.push(m.text());});
@@ -40,16 +50,10 @@ export async function prepareVan(page:Page,info:Pick<TestInfo,"outputPath"|"atta
   await interact(page,"shop.brief-supervisor"); await page.getByRole("button",{name:"Back to shop"}).click();
   expect((await snapshot(page)).session.energy).toBe(100);
   await go(page,"d",0,options.wideApproach?2.5:-2.7,true); await go(page,"w",2,3.4,true); await go(page,"a",0,-5.5,false);
-  // A software-rendered browser can report the coarse crossing after key-up
-  // has overshot the staging bay. Re-centre with bounded ordinary key presses,
-  // then require the same pickup prompt; do not walk blindly to the back wall.
-  for(let attempt=0;attempt<24;attempt++){
-    const x=(await snapshot(page)).position[0]!;if(x>=-6.1&&x<=-4.9)break;
-    await page.keyboard.press(x< -6.1?'d':'a',{delay:60});
-  }
-  const stagingX=(await snapshot(page)).position[0]!;
-  expect(stagingX).toBeGreaterThanOrEqual(-6.1);expect(stagingX).toBeLessThanOrEqual(-4.9);
   for(let i=0;i<3;i++) {
+    // Re-centre every visit, including the return after a cargo reload. A late
+    // coarse key release can otherwise walk past staging to the back corner.
+    await alignX(page,-6.1,-4.9);
     // Finish the approach using the same prompt a player sees. Slow browser
     // key-up delivery can leave a coarse waypoint just outside arm's reach.
     await page.keyboard.down('w');
@@ -74,6 +78,9 @@ export async function prepareVan(page:Page,info:Pick<TestInfo,"outputPath"|"atta
     // player radius; z=6.1 leaves room for a slow browser's key-up delivery.
     else {await go(page,"d",0,-2.7,true); await go(page,"w",2,6.1,true); await go(page,"d",0,2.5,true);}
     await go(page,"w",2,7.7,true); await go(page,"d",0,5.3,true);
+    // Stay over the rear bumper: its collision face stops a late south-key
+    // release. Beside the van that same release could miss the loading zone.
+    await alignX(page,5.3,6.3);
     // A delayed release can reach the back wall, just outside the diagonal
     // load radius. Follow the visible prompt toward the rear doors; the van
     // itself safely stops late releases. Keep the real radius/assertions.
@@ -103,6 +110,7 @@ export async function prepareVan(page:Page,info:Pick<TestInfo,"outputPath"|"atta
   // into the open aisle before testing camera recovery; retraction at that
   // wall is correct, not a failure to restore opacity.
   await go(page,'s',2,7.2,false);await go(page,'a',0,2.5,false);
+  await alignX(page,2,3);
   await page.mouse.move(900,400); await page.mouse.down(); await page.mouse.move(540,400,{steps:16}); await page.mouse.up();
   await page.waitForFunction(()=>window.__AV3D__!.snapshot().camera.yaw>1.7 && window.__AV3D__!.snapshot().character?.opacity===1);
   await page.screenshot({path:info.outputPath("van-ready.png")});
