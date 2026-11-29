@@ -40,6 +40,15 @@ export async function prepareVan(page:Page,info:Pick<TestInfo,"outputPath"|"atta
   await interact(page,"shop.brief-supervisor"); await page.getByRole("button",{name:"Back to shop"}).click();
   expect((await snapshot(page)).session.energy).toBe(100);
   await go(page,"d",0,options.wideApproach?2.5:-2.7,true); await go(page,"w",2,3.4,true); await go(page,"a",0,-5.5,false);
+  // A software-rendered browser can report the coarse crossing after key-up
+  // has overshot the staging bay. Re-centre with bounded ordinary key presses,
+  // then require the same pickup prompt; do not walk blindly to the back wall.
+  for(let attempt=0;attempt<24;attempt++){
+    const x=(await snapshot(page)).position[0]!;if(x>=-6.1&&x<=-4.9)break;
+    await page.keyboard.press(x< -6.1?'d':'a',{delay:60});
+  }
+  const stagingX=(await snapshot(page)).position[0]!;
+  expect(stagingX).toBeGreaterThanOrEqual(-6.1);expect(stagingX).toBeLessThanOrEqual(-4.9);
   for(let i=0;i<3;i++) {
     // Finish the approach using the same prompt a player sees. Slow browser
     // key-up delivery can leave a coarse waypoint just outside arm's reach.
