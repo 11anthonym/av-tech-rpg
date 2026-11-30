@@ -40,8 +40,20 @@ jobs:
           pnpm --dir game3d build:portable
       - name: Install browser
         run: pnpm --dir game3d exec playwright install --with-deps chromium
+      - name: Repeat the normal-input Josh approach
+        run: pnpm --dir game3d exec playwright test josh.spec.ts --project=chromium --grep taller --repeat-each=3 --output=pages-josh-replays
       - name: Verify production-subpath browser flow
         run: pnpm --dir game3d test:browser --project=chromium
+      - name: Retain failed production browser evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pages-browser-failure
+          if-no-files-found: ignore
+          path: |
+            game3d/test-results/
+            game3d/pages-josh-replays/
+            game3d/playwright-report/
       - name: Stage original game and separate 3D client
         run: node scripts/build-pages.mjs
       - name: Configure GitHub Pages

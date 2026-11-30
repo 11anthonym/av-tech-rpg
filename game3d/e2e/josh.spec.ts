@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {ready,snapshot,approach,interact,go} from './flows/shop-prep.ts';
+import {ready,snapshot,approach,interact,go,alignX} from './flows/shop-prep.ts';
 import {characterCast} from '../src/content/cast.ts';
 
 test.use({video:process.platform==='linux'||process.env.RECORD_VIDEO==='1'?{mode:'on',size:{width:960,height:540}}:'off'});
@@ -13,9 +13,14 @@ test('Josh is taller, distinct, animated and directly approachable; introduction
   expect(initial.josh!.height).toBeGreaterThan(initial.character!.height);
   expect(initial.josh!.identity).not.toBe(initial.supervisor!.identity);
   await approach(page,'d','shop.talk-josh');
+  // Dock on the person's flat collision face before orbiting. A coarse
+  // sideways stop after rotation could overshoot beside the person, where
+  // forward movement would slide past him and lose the interaction prompt.
+  await alignX(page,3.6,4.0,60);await go(page,'s',2,-4.75,false);
+  await expect.poll(async()=>(await snapshot(page)).actionId).toBe('shop.talk-josh');
+  const docked=(await snapshot(page)).position;
   await page.mouse.move(100,350);await page.mouse.down();await page.mouse.move(100+Math.PI/.005,350,{steps:16});await page.mouse.up();
   await expect.poll(async()=>Math.abs((await snapshot(page)).camera.yaw)).toBeCloseTo(Math.PI,1);
-  await go(page,'a',0,3.6,true);await go(page,'w',2,-4.75,false);
   for(let i=0;i<7;i++){
     const distance=(await snapshot(page)).camera.distance;await page.mouse.wheel(0,-250);
     await expect.poll(async()=>(await snapshot(page)).camera.distance).toBeLessThan(distance);
@@ -24,6 +29,8 @@ test('Josh is taller, distinct, animated and directly approachable; introduction
   await page.getByRole('button',{name:'Pause / settings'}).click();await page.getByRole('combobox',{name:'Graphics quality'}).selectOption('high');await page.getByRole('button',{name:'Resume',exact:true}).click();
   await page.screenshot({path:info.outputPath('josh-tall-hair-glasses.png')});
   await page.getByRole('button',{name:'Pause / settings'}).click();await page.getByRole('combobox',{name:'Graphics quality'}).selectOption('low');await page.getByRole('button',{name:'Resume',exact:true}).click();
+  const afterCamera=(await snapshot(page)).position;
+  expect(afterCamera[0]).toBeCloseTo(docked[0]!,4);expect(afterCamera[2]).toBeCloseTo(docked[2]!,4);
   await interact(page,'shop.talk-josh');await expect(page.locator('#result-title')).toHaveText('Josh · shop technician');
   await expect(page.locator('#result-copy')).toContainText('Introduction saved');await page.locator('#close-result').click();
   await expect.poll(async()=>(await snapshot(page)).session.josh.introduced).toBe(true);

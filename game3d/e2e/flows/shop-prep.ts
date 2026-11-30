@@ -24,12 +24,12 @@ export async function approach(page:Page,key:string,actionId:string){
   try{await page.waitForFunction(id=>window.__AV3D__!.snapshot().actionId===id,actionId,{timeout:15000});}
   finally{await page.keyboard.up(key);}
 }
-export async function alignX(page:Page,min:number,max:number){
+export async function alignX(page:Page,min:number,max:number,pressMs=120){
   // Observe the landing after each bounded, ordinary key press. This avoids
   // relying on prompt polling's round-trip time to release a long-held key.
   for(let attempt=0;attempt<24;attempt++){
     const x=(await snapshot(page)).position[0]!;if(x>=min&&x<=max)break;
-    await page.keyboard.press(x<min?'d':'a',{delay:120});
+    await page.keyboard.press(x<min?'d':'a',{delay:pressMs});
   }
   const x=(await snapshot(page)).position[0]!;
   expect(x).toBeGreaterThanOrEqual(min);expect(x).toBeLessThanOrEqual(max);
