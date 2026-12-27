@@ -77,7 +77,9 @@ export function createShopArt(scene: Scene, root: TransformNode) {
     inks.set(text, m);
     }
     const mesh = finish(MeshBuilder.CreatePlane(name, { width, height, sideOrientation: Mesh.DOUBLESIDE }, scene), m, parent);
-    mesh.position.set(...p); mesh.rotation.y = yaw; return mesh;
+    mesh.position.set(...p); mesh.rotation.y = yaw;
+    // Printed surfaces are decals, not independent shadow casters.
+    mesh.metadata = { noShadow: true }; return mesh;
   }
   box("concrete-slab", [0, -0.1, 1], [18, 0.2, 16], concrete);
   for (const z of [-7, 9]) box("masonry-wall", [0, 1.6, z], [18, 3.2, 0.25], wall);
@@ -192,8 +194,11 @@ export function createShopArt(scene: Scene, root: TransformNode) {
   const merged: Mesh[] = [];
   for (const [m, parts] of batches) {
     if (!parts.length) continue;
+    const noShadow = parts.every(part => part.metadata?.noShadow === true);
     const mesh = Mesh.MergeMeshes(parts, true, true, undefined, false, false);
-    if (mesh) { mesh.name = `shop-art/${m.name}`; mesh.parent = root; mesh.isPickable = false; mesh.receiveShadows = true; merged.push(mesh); }
+    if (mesh) { mesh.name = `shop-art/${m.name}`;
+      if (noShadow) mesh.metadata = { noShadow: true };
+      mesh.parent = root; mesh.isPickable = false; mesh.receiveShadows = true; merged.push(mesh); }
   }
   return { meshes: [...merged, focusStrip], focus(value: boolean) { focusedMaterial.emissiveColor.set(value ? 0.32 : 0, value ? 0.21 : 0, 0); } };
 }
