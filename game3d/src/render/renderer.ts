@@ -53,7 +53,7 @@ export function createRenderer(canvas: HTMLCanvasElement, initialQuality: Graphi
   resize.observe(canvas);
   return { engine, scene, ready, applyQuality, metrics: () => ({ drawCalls: instrumentation.drawCallsCounter.current,
     vertices: scene.getTotalVertices(), graphics: engine.getGlInfo(), quality, resolution: graphicsPresets[quality].resolution,
-    renderWidth: engine.getRenderWidth(), renderHeight: engine.getRenderHeight(), shadowSize: shadows.mapSize }), prepareShadows() {
+    renderWidth: engine.getRenderWidth(), renderHeight: engine.getRenderHeight(), shadowSize: shadows.mapSize, shadowCasters: shadows.getShadowMap()?.renderList?.length ?? 0 }), prepareShadows() {
     shadows.getShadowMap()!.renderList=[];
     for (const mesh of scene.meshes) if (mesh.isVisible && mesh.isEnabled() && !mesh.metadata?.noShadow && mesh.getTotalVertices() > 0 && mesh.name !== "player-collision") shadows.addShadowCaster(mesh, false);
   }, dispose: () => { resize.disconnect(); instrumentation.dispose(); scene.dispose(); engine.dispose(); } };

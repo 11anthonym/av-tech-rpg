@@ -24,8 +24,10 @@ export function createShopProgress(scene: Scene, character: TransformNode) {
     ink.albedoTexture = texture;
     const label = MeshBuilder.CreatePlane(`cargo-tag/${index}`, { width: size[0] * .88, height: .12, sideOrientation: 2 }, scene);
     label.parent = group; label.position.z = -size[2]!/2 - .003; label.material = ink; label.isPickable = false;
+    // Printed labels are decals, not geometry that occludes the light.
+    label.metadata = { noShadow: true };
     const frontLabel = label.clone(`cargo-tag-front/${index}`)!;
-    frontLabel.parent = group; frontLabel.position.z = size[2]/2 + .003; frontLabel.rotation.y = Math.PI;
+    frontLabel.metadata = { noShadow: true }; frontLabel.parent = group; frontLabel.position.z = size[2]/2 + .003; frontLabel.rotation.y = Math.PI;
     return group;
   });
   const markers = [
@@ -40,7 +42,9 @@ export function createShopProgress(scene: Scene, character: TransformNode) {
     material.albedoTexture = texture; material.emissiveColor.set(.3,.3,.3);
     const mesh = MeshBuilder.CreatePlane(name, { width: 1.4, height: .35, sideOrientation: 2 }, scene);
     mesh.parent = root; mesh.position.set(position[0]!,position[1]!,position[2]!); mesh.material = material; mesh.isPickable = false;
-    mesh.billboardMode = 7; return mesh;
+    mesh.billboardMode = 7;
+    // Camera-facing guidance must not cast moving shadows onto the world.
+    mesh.metadata = { noShadow: true }; return mesh;
   });
   let carrying = -1;
   const places:('staged'|'carried'|'loaded'|'delivered')[]=shopLoad.map(()=>'staged');
