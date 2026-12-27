@@ -8,6 +8,8 @@ Gothernet shows that a technician fantasy can be compelling before the first tec
 
 Our closest differentiator is a **professional workplace RPG** rather than a CCNA course: preparation, limited tools/cargo, access and scheduling friction, competing acceptable approaches, fatigue, coworker trust, documentation, callback debt and career consequences. Keep that depth, make it more visible and tactile. Do not turn the first workday into a network certification lab.
 
+**Follow-up measurements:** see [same-machine software-rendering and asset benchmark](#quantified-comparison-12272026-14201430-et) below. The initial uncertainty about relative startup/payload is now partly quantified; physical GPU acceptance is still open.
+
 ## Method and evidence levels
 
 - **Live observed (L):** opened the public site, chose English, selected Play, saw loading at 5%, reached the Play menu, entered the world and dismissed the tutorial into the actual mission phone at the Starducks crossing. Captured browser screenshots of welcome, city, dispatch. Repeated ordinary click/keyboard attempts on the first mission initially did not advance in cloud Chrome; input/snapshot timeouts and stalled visual state blocked that browser. A second run on Anthony's Windows Server in-app browser progressed through the customer ticket, fast travel, room entry, three of six guided patch cables, live endpoint/IP configuration and a failed simulated ping with cause-specific feedback. See the run log below. Local screenshot capture failed, but accessibility and visible DOM controls verified state. No assertion about real-PC FPS, no game-state injection, debug skips, real network access, or feedback submission.
@@ -130,3 +132,69 @@ Every simulated technical outcome feeds the existing domain/career action result
 - AV Tech RPG [main snapshot](https://github.com/11anthonym/av-tech-rpg/tree/dfba457343f6d124148c6681f37368a127117966), [#7](https://github.com/11anthonym/av-tech-rpg/issues/7), [#3](https://github.com/11anthonym/av-tech-rpg/issues/3), [PR #12](https://github.com/11anthonym/av-tech-rpg/pull/12), [PR #15](https://github.com/11anthonym/av-tech-rpg/pull/15), [PR #16](https://github.com/11anthonym/av-tech-rpg/pull/16), [PR #18](https://github.com/11anthonym/av-tech-rpg/pull/18), [PR #19](https://github.com/11anthonym/av-tech-rpg/pull/19).
 - Technical primary docs: Babylon APIs, xterm.js and Poly Haven linked in recommendations; [glTF Transform CLI](https://gltf-transform.dev/cli), [Blender GLTF](https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html), [Khronos KTX guide](https://github.com/KhronosGroup/3D-Formats-Guidelines/blob/main/KTXDeveloperGuideWebGL.md). Consult current exact license/versions before adopting.
 - Research reads were public HTTPS and a fresh clone of our public repo; no access control bypass or account manipulation. File sizes measured from response bodies (uncompressed) and GLB headers; no code, binary assets or private actor data reproduced.
+
+
+## Quantified comparison (12/27/2026, 14:20–14:30 ET)
+
+**Follow-up requested by owner; measured, not inferred.** Both public games were run sequentially, not concurrently, in fresh isolated headless Chrome 159.0.8154.113 browser contexts on the same Windows Server 2025/QEMU virtual machine (four vCPUs, 16 GiB nominal RAM; Microsoft Basic Display Adapter / ANGLE SwiftShader CPU renderer, WebGL 2.0 confirmed by our own diagnostics). CSS viewport 1280×720 at DPR 1, no recording, no player account, no production repo checkout changes. The browser's ordinary configuration was used; no debug/staged state was injected into Gothernet. Optional Gothernet stats/feedback endpoints were blocked in this isolated test; no failed requests reported in the successful samples. The sites have very different workloads (our furnished shop vs its city with reflections, post-processing, pedestrians and rain); **these comparisons are not an engine-only A/B and not physical-GPU FPS**. Browser callback frequency is a useful frame-pacing proxy, not a count of compositor-presented frames or input-to-photon latency. While measuring, browser remained visible; sample size is limited, particularly for Gothernet.
+
+#### Public deployed startup / asset transfer
+
+| Metric | AV Tech RPG (High, shop) | Gothernet (Auto, crossing) |
+| --- | ---: | ---: |
+| Cold readiness | 4.10 s to `#app[data-ready=true]`; own debug-ready independently ~3.07 s | 37.75 s to Play menu; 104.07 s wall time to city-ready observation including slow UI automation; do not compare 104 s as pure startup |
+| Warm reload | 3.23 s to ready shop (Low rerun 2.97 s) | 37.96 s to Play menu, not city-ready |
+| Cold browser-resource count (excl. HTML) | 83 | 88 |
+| Cold Resource Timing transfer incl. HTML | 2,974,502 B (~2.97 MB) | 7,973,834 B (~7.97 MB), same count in first failed-input attempt |
+| Cold decoded resource bodies incl. HTML | 5,422,261 B | 13,356,065 B |
+| JavaScript requests / decoded bytes | 77 / 2,336,424 B | 70 / 9,746,550 B |
+| Script transfer bytes | 641,774 B | 4,524,177 B |
+| Audio transfer bytes at readiness | none observed | 1,900,059 B (four resources) |
+| Warm Resource Timing transfer | 300 B (cache/revalidation; ready shop) | 25,200 B (menu stage only, audio not yet requested) |
+| JS used heap sampled at readiness | ~64.9 MB (low rerun 39.8 MB after changing quality) | ~91.1 MB |
+| Success-run JS/page errors, failed requests, HTTP >=400 | 0 / 0 / 0 | 0 / 0 / 0 |
+
+Resource Timing transferSize is browser-reported response transfer (including some header overhead), not packet-capture wire bytes, and decodedBodySize is uncompressed response payload, not decompressed texture or GPU memory. Cache and heap/GC state vary. Gothernet payload ~2.68× ours; our smaller world and fewer effects/media contribute substantially. Its public code scripts include embedded GLBs and imagery; don't compare this to the isolated 7.48 MB raw subset earlier as equivalent. Warm Gothernet menu did not improve much despite minimal transfers, consistent with substantial initialization/shader computation on this CPU renderer (inference, not attributed profiler result). Failed first Gothernet input attempt timed out on welcome click; successful retry used ordinary keyboard activation.
+
+#### Matched-viewport software frame-pacing screening
+
+Each row is one short warmed spawn sample with stationary scene, then bounded sequence of WASD input (each direction ~1.25 s with short breaks, not an identical route; actual path/position not measured for Gothernet). Browser `requestAnimationFrame` timestamps collected, no screenshot capture during sample. Initial Gothernet Auto selected actual main canvas 896×503 (plus 240×240 minimap); AV High 1280×720; AV Low 832×468. Low change occurred via normal settings UI; low readiness 6.95 s includes setup, not cold pure startup.
+
+| Game/preset | Canvas | Idle callback FPS / p50 / p95 / p99 interval | Input callback FPS / p50 / p95 / p99 interval |
+| --- | --- | --- | --- |
+| AV High | 1280×720 | 4.70 / 216.7 / 233.4 / 250.1 ms (57 callbacks, 12.12 s) | 5.40 / 183.4 / 216.6 / 233.3 ms (65, 12.04 s) |
+| AV Low | 832×468 | 8.58 / 116.7 / 133.3 / 133.4 ms (129, 15.04 s) | 9.81 / 100.0 / 116.7 / 133.4 ms (148, 15.09 s) |
+| Gothernet Auto | 896×503 | 0.40 / 2,916.5 / 2,966.6 / 2,966.6 ms (7, 17.55 s) | 0.40 / 2,999.8 / 3,066.5 / 3,066.5 ms (6, 15.09 s) |
+
+Our default software workload is ~11.8× as many idle callbacks; low ~21.5×, with ~14% fewer main canvas pixels than Gothernet. These ratios are **this VM only**: tiny Gothernet sample, input responsiveness was limited, incomparable effects and scene complexity, no physical acceleration. Gothernet's Auto and our Low are not equivalent visual fidelity. AV High→Low cuts pixels 57.75% (921,600→389,376); shadow map 2048²→512² = 16× fewer texels. The latter is a theoretical per-pass area, not a 16× frame-rate claim. Idle callback rate increased 82% and p95 fell ~43% in the short test. On both games every interval over ~50 ms represented a software-renderer stall; no supported performance tier passed. Do not treat this as evidence that all laptops are slow.
+
+#### GLB metadata (public deployed files; exact bytes and estimated texture footprint)
+
+Read glTF JSON chunk and image headers without extracting or transferring competitor assets into the repo. Triangles counted from mesh primitive index counts (mode 4); vertices are POSITION accessor counts summed over primitives, not live scene totals. Mip estimate = width×height×4 bytes×4/3 for each distinct embedded image assuming RGBA8, full mip chain. Compression formats or actual GPU residency may differ.
+
+| Asset | GLB bytes | Meshes / vertices / triangles | Animations | Textures (all dimensions) | Estimated RGBA8+mips |
+| --- | ---: | --- | ---: | --- | ---: |
+| AV technician | 1,493,336 | 5 / 4,246 / 7,153 | 2 | 11 × 1024² WebP | 58.67 MiB |
+| AV supervisor | 712,204 | 4 / 4,925 / 7,778 | 1 | 9 × 512² WebP | 12.00 MiB |
+| AV Josh | 806,000 | 7 / 5,233 / 8,239 | 1 | 9 × 512² WebP | 12.00 MiB |
+| Gothernet technician | 1,598,040 | 1 / 15,505 / 20,000 | 1 | 1 × 1024² JPEG | 5.33 MiB |
+| Gothernet van | 687,168 | 1 / 12,048 / 8,846 | 0 | 1 × 1024² JPEG | 5.33 MiB |
+
+Our technician has 64% fewer triangles but almost 11× the estimated texture space of Gothernet's single-image character. Our three separate avatar GLBs combine 3,011,540 B and ~82.67 MiB decoded texture estimate. Gothernet actor clones and other world/room textures were not counted; this is not total game texture/VRAM comparison. Mesh count does not alone imply draw-call count; shadows, multiple passes, instances and materials matter. Public AV avatar files use `EXT_texture_webp`, Gothernet model files declare no compression extensions.
+
+#### AV-only repeatability and diagnostic counts
+
+Separate diagnostic session confirmed deployed build **0.1.0+dfba457** and WebGL2 SwiftShader renderer. At the unchanged initial shop position [0, 0.92, -4], selected each setting through normal UI, warmed 2.5 s then captured three consecutive 10-second stationary callback samples per setting. Reverted to High and repeated as a drift check. This uses the documented debug/QA page, so compare rows *within* this session; don't combine them with the non-debug movement run.
+
+| Preset | Render / shadow resolution | Individual FPS / median | p95 interval for each sample | Engine draw calls / total scene vertices |
+| --- | --- | --- | --- | --- |
+| High | 1280×720 / 2048² | 4.61, 4.71, 4.52 / **4.61** | 233.4, 216.7, 250.0 ms | 104 / 31,770 |
+| Balanced | 1088×612 / 1024² | 6.05, 5.99, 6.08 / **6.05** | 183.2, 183.3, 166.7 ms | 104 / 31,770 |
+| Low | 832×468 / 512² | 8.42, 8.33, 8.43 / **8.42** | 133.4, 133.3, 133.3 ms | 104 / 31,770 |
+| High again | 1280×720 / 2048² | 4.27, 4.70, 4.64 / **4.64** | 266.7, 216.7, 233.3 ms | 104 / 31,770 |
+
+All 12 samples completed, no application/browser page errors; High reversal remained close to initial High median. Counts are own engine instrumentation at initial shop camera, not competitor counts. Low median is ~83% higher than High, Balanced ~31% higher; geometry and draw-call count stayed equal. Therefore this experiment supports prioritizing pixel/shadow work in this environment but doesn't attribute the speedup to either variable individually. The program groups internal scaling, shadow map dimensions, and filtering quality in presets. Separate A/B on actual hardware is next; no #7 physical qualifying run. The isolated browser and benchmark processes exited; measured server CPU returned to 1% and available RAM ~8.1 GiB. No system settings modified.
+
+**Priority from quantitative evidence:** preserve existing Babylon architecture. Make Balanced/Low selection accessible before costly scene setup if real hardware measured results require it, and review High default. Run one-variable experiments on actual #7 integrated-GPU hardware: (1) internal resolution and shadow/caster costs independently; (2) audit character texture maps (unused/de-duplicate, atlas or pack supported channels, selectively resize 1024→512 where camera quality allows; worst-case 58.67→14.67 MiB if all eleven maps shrink, saving 44 MiB estimate; not a recommendation to blindly downscale faces); (3) material/draw-call batching/culling, static AV fixtures separate from interactables; (4) lazy ambience/environment/actor loading as content grows; (5) only consider KTX2, WebGPU or further LOD if measured benefit and packaging/visual/license fallback. Model triangle count alone clearly is not the current optimization priority. Maintain original M6/Issue #7 real-device test with three 60 s ordinary movement/interaction traces, p95 ≤33.3 ms minimum and ≤16.7 ms target mainstream; no hardware-speed pass claimed.
+
+Based on published URL, actual Vite asset sizes and software samples; no implementation change, benchmark code was external to repository and used test-only browser contexts. Reproduce with Playwright core (pinned 1.66.1) + installed Chrome in a fresh disposable context at viewport 1280×720, dpr 1; measure monotonic wall clock around DOM readiness (#app[data-ready=true] on our site, #bootPlay menu then normal welcome and close phone on Gothernet), Resource Timing breakdown, sample rAF 12–15 seconds warm with stationary and same bounded keys; inspect our documented QA snapshot in a separate `?debug=1` session. For formal #7 repeat at least 3 × 60 seconds without recording on physical graphics. Record exact build, quality, output canvas, rAF interval percentiles, number of intervals, observed errors, and data limitations. Avoid any real game telemetry or external account/real network actions. 
